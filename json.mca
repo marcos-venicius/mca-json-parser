@@ -234,7 +234,7 @@ const lexer_run = \(l) -> {
     } elif is_symbol(char(l)) {
       while (!is_empty(l) and is_symbol(char(l))) next_char(l)
 
-      symbol = string.select(l.content, l.bot, l.cursor)
+      const symbol = string.select(l.content, l.bot, l.cursor)
 
       if !contains(KEYWORDS, symbol)  lexer_error(l, string.format('invalid keyword', symbol))
 
@@ -248,7 +248,7 @@ const lexer_run = \(l) -> {
 
       while (!is_empty(l) and is_number(char(l))) next_char(l)
 
-      value = string.select(l.content, l.bot, l.cursor)
+      const value = string.select(l.content, l.bot, l.cursor)
 
       append(l.tokens, new_token(l, value, token_kind_enum.NUMBER))
     } elif char(l) == '"' {
@@ -336,6 +336,8 @@ const parse_array = \(p) -> {
 }
 
 const parse_token = \(p) -> {
+  if is_parser_empty(p) return ({}, 'object')
+
   const tk = token(p)
 
   p.first_token = tk
@@ -356,11 +358,7 @@ const parser_create = \(tokens) -> ({
   first_token: ?
 })
 
-const parser_run = \(p) -> {
-  if is_parser_empty(p) return {}
-
-  return parse_token(p)[0]
-}
+const parser_run = \(p) -> return parse_token(p)[0]
 
 # export
 {
