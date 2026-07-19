@@ -31,4 +31,5 @@ const dump = json.dumps(settings)
 
 println(dump)
 
+const obj = json.loads(dump)
 # vim: set syntax=r :

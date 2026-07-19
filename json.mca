@@ -3,7 +3,13 @@ const string = import('string')
 # PUBLIC
 
 const pub_loads = \(data) -> {
-  
+  const lexer = lexer_create(data)
+
+  println('tokens:')
+
+  for _, token : lexer_run(lexer) {
+    print('<', token.kind, ' value=', token.value, ' />\n')
+  }
 }
 
 const pub_dumps = \(obj) -> {
@@ -104,6 +110,109 @@ const escape_string = \(original) -> {
   if last_index != len(original) append(sb, string.select(original, last_index, len(original)))
 
   string.join(sb, '')
+}
+
+# LOADS LEXER
+
+const token_kind_enum = {
+  LBRACKET: 'lbracket',
+  RBRACKET: 'rbracket',
+  LSQUARE:  'lsquare',
+  RSQUARE:  'rsquare',
+  COLON:    'colon',
+  COMMA:    'comma',
+  NULL:     'null',
+  FALSE:    'false',
+  TRUE:     'true',
+  NUMBER:   'number',
+  STRING:   'string'
+}
+
+const KEYWORDS = {
+  'true':  token_kind_enum.TRUE,
+  'false': token_kind_enum.FALSE,
+  'null':  token_kind_enum.NULL
+}
+
+const SINGLE_TOKENS = {
+  '{': token_kind_enum.LBRACKET,
+  '}': token_kind_enum.RBRACKET,
+  '[': token_kind_enum.LSQUARE,
+  ']': token_kind_enum.LSQUARE,
+  ':': token_kind_enum.COLON,
+  ',': token_kind_enum.COMMA
+}
+
+const next_char = \(l) -> if (l.cursor < l.size) l.cursor += 1
+const char      = \(l) -> if (l.cursor < l.size) l.content[l.cursor] else ?
+const is_empty  = \(l) -> l.cursor >= l.size
+const new_token = \(value, kind) -> ({ value: value, kind: kind })
+const is_symbol = \(c) -> contains('trufalsen', c)
+const is_number = \(c) -> contains('0987654321', c)
+
+const lexer_create = \(content) -> ({
+  content: content,
+  size:    len(content),
+  col:     1, # TODO: not handled yet
+  line:    1, # TODO: not handled yet
+  cursor:  0,
+  bot:     0,
+  tokens:  []
+})
+
+const lexer_run = \(l) -> {
+  while !is_empty(l) {
+    while (!is_empty(l) and contains(' \n', char(l))) next_char(l)
+
+    if is_empty(l) break;
+
+    l.bot = l.cursor
+
+    if contains(SINGLE_TOKENS, char(l)) {
+      append(l.tokens, new_token(char(l), SINGLE_TOKENS[char(l)]))
+
+      next_char(l)
+    } elif is_symbol(char(l)) {
+      while (!is_empty(l) and is_symbol(char(l))) next_char(l)
+
+      symbol = string.select(l.content, l.bot, l.cursor)
+
+      if !contains(KEYWORDS, symbol) {
+        println('invalid keyword', symbol)
+        exit(1)
+      }
+
+      append(l.tokens, new_token(symbol, KEYWORDS[symbol]))
+    } elif is_number(char(l)) or char(l) == '-' {
+      if (char(l) == '-') next_char(l)
+
+      while (!is_empty(l) and is_number(char(l))) next_char(l)
+
+      if (char(l) == '.') next_char(l)
+
+      while (!is_empty(l) and is_number(char(l))) next_char(l)
+
+      value = string.select(l.content, l.bot, l.cursor)
+
+      append(l.tokens, new_token(value, token_kind_enum.NUMBER))
+    } elif char(l) == '"' {
+      next_char(l) # skip "
+
+      # TODO: handle string escaping
+      while (!is_empty(l) and char(l) != '"') next_char(l)
+
+      next_char(l) # skip "
+
+      text = string.select(l.content, l.bot, l.cursor)
+
+      append(l.tokens, new_token(text, token_kind_enum.STRING))
+    } else {
+      println('unhandled char', char(l))
+      exit(1)
+    }
+  }
+
+  l.tokens
 }
 
 # export
