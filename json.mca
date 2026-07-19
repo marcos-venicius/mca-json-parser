@@ -144,8 +144,8 @@ const SINGLE_TOKENS = {
   ',': token_kind_enum.COMMA
 }
 
-const char      = \(l) -> if (l.cursor < l.size) l.content[l.cursor] else ?
-const nchar     = \(l) -> if (l.cursor + 1 < l.size) l.content[l.cursor + 1] else ?
+const char      = \(l) -> if (l.cursor < l.size) l.content[l.cursor]
+const nchar     = \(l) -> if (l.cursor + 1 < l.size) l.content[l.cursor + 1]
 const is_empty  = \(l) -> l.cursor >= l.size
 const new_token = \(l, value, kind) -> ({ value: value, kind: kind, line: l.line_snapshot, col: l.col_snapshot })
 const is_symbol = \(c) -> contains('trufalsen', c)
