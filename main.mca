@@ -4,6 +4,7 @@ const json = import('./json.mca')
 
 const settings = {
   'workspace': '~/projects/github/mca-json-parser',
+  'author': 'johndoe@gmail.com\n "John Doe"',
   'roles': [
     {
       'name': 'lsp-enabled',

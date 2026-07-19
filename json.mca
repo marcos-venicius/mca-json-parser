@@ -145,10 +145,53 @@ const SINGLE_TOKENS = {
 
 const next_char = \(l) -> if (l.cursor < l.size) l.cursor += 1
 const char      = \(l) -> if (l.cursor < l.size) l.content[l.cursor] else ?
+const nchar     = \(l) -> if (l.cursor + 1 < l.size) l.content[l.cursor + 1] else ?
 const is_empty  = \(l) -> l.cursor >= l.size
 const new_token = \(value, kind) -> ({ value: value, kind: kind })
 const is_symbol = \(c) -> contains('trufalsen', c)
 const is_number = \(c) -> contains('0987654321', c)
+
+const lexer_error = \(l, msg) -> {
+  println('error:', msg)
+  exit(1)
+}
+
+const lex_string = \(l) -> {
+  next_char(l) # skip "
+
+  str = []
+
+  last_index = l.cursor
+
+  while (!is_empty(l) and char(l) != '"') {
+    if char(l) == '\\' {
+      if !nchar(l)  lexer_error(l, 'expected escaping sequence but got eof')
+
+      # TODO: handle more escapings
+      if nchar(l) == '"' {
+        append(str, string.select(l.content, last_index, l.cursor))
+        append(str, '"')
+      } elif nchar(l) == 'n' {
+        append(str, string.select(l.content, last_index, l.cursor))
+        append(str, '\\n')
+      } else {
+        lexer_error(l, string.format('expected valid escaping sequence but got ', nchar(l)))
+      }
+
+      next_char(l) # skip '\'
+
+      last_index = l.cursor + 1
+    }
+
+    next_char(l)
+  }
+
+  if last_index < l.cursor append(str, string.select(l.content, last_index, l.cursor))
+
+  next_char(l) # skip "
+
+  string.join(str, '')
+}
 
 const lexer_create = \(content) -> ({
   content: content,
@@ -177,10 +220,7 @@ const lexer_run = \(l) -> {
 
       symbol = string.select(l.content, l.bot, l.cursor)
 
-      if !contains(KEYWORDS, symbol) {
-        println('invalid keyword', symbol)
-        exit(1)
-      }
+      if !contains(KEYWORDS, symbol)  lexer_error(l, string.format('invalid keyword', symbol))
 
       append(l.tokens, new_token(symbol, KEYWORDS[symbol]))
     } elif is_number(char(l)) or char(l) == '-' {
@@ -196,20 +236,10 @@ const lexer_run = \(l) -> {
 
       append(l.tokens, new_token(value, token_kind_enum.NUMBER))
     } elif char(l) == '"' {
-      next_char(l) # skip "
-
-      # TODO: handle string escaping
-      while (!is_empty(l) and char(l) != '"') next_char(l)
-
-      next_char(l) # skip "
-
-      text = string.select(l.content, l.bot, l.cursor)
+      const text = lex_string(l)
 
       append(l.tokens, new_token(text, token_kind_enum.STRING))
-    } else {
-      println('unhandled char', char(l))
-      exit(1)
-    }
+    } else lexer_error(l, string.format('unhandled char', char(l)))
   }
 
   l.tokens
