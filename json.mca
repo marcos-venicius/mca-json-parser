@@ -1,3 +1,6 @@
+# Public library for MCA written by https://github.com/marcos-venicius.
+# Original Source Code is located at: https://github.com/marcos-venicius/mca-json-parser
+
 const string = import('string')
 
 # PUBLIC
