@@ -1,0 +1,13 @@
+#!/usr/local/bin/mca
+
+const io   = import('io')
+const json = import('../../json.mca')
+
+const file_content = io.read_entire_file('./real_json.json')
+const content = json.loads(file_content)
+
+const deep_nested_field = content.data.children[0].data.title
+
+println(deep_nested_field)
+
+# vim: set syntax=r :

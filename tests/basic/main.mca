@@ -1,6 +1,6 @@
 #!/usr/local/bin/mca
 
-const json = import('../json.mca')
+const json = import('../../json.mca')
 
 const settings = {
   'workspace': '~/projects/github/mca-json-parser',
