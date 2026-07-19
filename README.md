@@ -46,6 +46,12 @@ const string = json.dumps(settings) # dump to a json string
 const object = json.loads(string)   # transform the string into a valid MCA object
 ```
 
+## Examples
+
+You can also see usage examples [here](./examples).
+
+We have a [basic](./examples/basic/main.mca) example and [a more complex one](./examples/real-world/main.mca).
+
 > [!WARNING]
 > This is not a 'production-ready' library. It just works for little stuff.
 > It doesn't handle complex escaping sequences nor complex numbers like `1e-3` or some thing like that.
