@@ -33,4 +33,5 @@ const object = json.loads(string)   # transform the string into a valid MCA obje
 
 println(type(string), type(object))
 println(keys(object))
+println('output should be "true":', settings == object)
 # vim: set syntax=r :

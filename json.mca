@@ -96,19 +96,19 @@ const escape_string = \(original) -> {
 
   for i : len(original) {
     if original[i] == '"' {
-      append(sb, string.select(original, last_index, i))
+      append(sb, original[last_index:i])
       append(sb, '\\"')
 
       last_index = i + 1
     } elif original[i] == '\n' {
-      append(sb, string.select(original, last_index, i))
+      append(sb, original[last_index:i])
       append(sb, '\\n')
 
       last_index = i + 1
     }
   }
 
-  if last_index != len(original) append(sb, string.select(original, last_index, len(original)))
+  if last_index != len(original) append(sb, original[last_index:len(original)])
 
   string.join(sb, '')
 }
@@ -182,11 +182,11 @@ const lex_string = \(l) -> {
 
       # TODO: handle more escapings
       if nchar(l) == '"' {
-        append(str, string.select(l.content, last_index, l.cursor))
+        append(str, l.content[last_index:l.cursor])
         append(str, '"')
       } elif nchar(l) == 'n' {
-        append(str, string.select(l.content, last_index, l.cursor))
-        append(str, '\\n')
+        append(str, l.content[last_index:l.cursor])
+        append(str, '\n')
       } else {
         lexer_error(l, string.format('expected valid escaping sequence but got ', nchar(l)))
       }
@@ -199,7 +199,7 @@ const lex_string = \(l) -> {
     next_char(l)
   }
 
-  if last_index < l.cursor append(str, string.select(l.content, last_index, l.cursor))
+  if last_index < l.cursor append(str, l.content[last_index:l.cursor])
 
   if char(l) != '"' lexer_error(l, 'unterminated string literal')
 
@@ -237,7 +237,7 @@ const lexer_run = \(l) -> {
     } elif is_symbol(char(l)) {
       while (!is_empty(l) and is_symbol(char(l))) next_char(l)
 
-      const symbol = string.select(l.content, l.bot, l.cursor)
+      const symbol = l.content[l.bot:l.cursor]
 
       if !contains(KEYWORDS, symbol)  lexer_error(l, string.format('invalid keyword', symbol))
 
@@ -251,7 +251,7 @@ const lexer_run = \(l) -> {
 
       while (!is_empty(l) and is_number(char(l))) next_char(l)
 
-      const value = string.select(l.content, l.bot, l.cursor)
+      const value = l.content[l.bot:l.cursor]
 
       append(l.tokens, new_token(l, value, token_kind_enum.NUMBER))
     } elif char(l) == '"' {
