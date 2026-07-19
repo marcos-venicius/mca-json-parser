@@ -1,13 +1,18 @@
 #!/usr/local/bin/mca
 
-const io   = import('io')
+const io     = import('io')
+const string = import('string')
 const json = import('../../json.mca')
 
-const file_content = io.read_entire_file('./real_json.json')
+const file_content = string.trim(io.read_entire_file('./real_json.json'))
 const content = json.loads(file_content)
+const string_back = json.dumps(content)
+const object_back = json.loads(string_back)
 
 const deep_nested_field = content.data.children[0].data.title
 
 println(deep_nested_field)
+println('objects should be equal "true":', object_back == content)
+println('len should be equal:', len(string_back), len(file_content))
 
 # vim: set syntax=r :
