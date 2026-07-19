@@ -18,9 +18,9 @@ const settings = {
   'github_key': ?,
   'version': {
     'major': 1,
-    'minor': 0,
+    'minor': 5,
     'patch': 0,
-    'as_number': 1.0
+    'as_number': 1.5
   },
   'location': {
     'lat': -3,
@@ -30,7 +30,10 @@ const settings = {
 
 const dump = json.dumps(settings)
 
-println(dump)
+# println(dump)
 
 const obj = json.loads(dump)
+
+println()
+println(json.dumps(obj))
 # vim: set syntax=r :
