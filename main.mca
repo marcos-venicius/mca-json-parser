@@ -1,0 +1,34 @@
+#!/usr/local/bin/mca
+
+const json = import('./json.mca')
+
+const settings = {
+  'workspace': '~/projects/github/mca-json-parser',
+  'roles': [
+    {
+      'name': 'lsp-enabled',
+      'state': true
+    },
+    {
+      'name': 'lint-enabled',
+      'state': false
+    }
+  ],
+  'github_key': ?,
+  'version': {
+    'major': 1,
+    'minor': 0,
+    'patch': 0,
+    'as_number': 1.0
+  },
+  'location': {
+    'lat': -3,
+    'lng': -2
+  }
+}
+
+const dump = json.dumps(settings)
+
+println(dump)
+
+# vim: set syntax=r :

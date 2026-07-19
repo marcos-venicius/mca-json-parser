@@ -1,0 +1,115 @@
+const string = import('string')
+
+# PUBLIC
+
+const pub_loads = \(data) -> {
+  
+}
+
+const pub_dumps = \(obj) -> {
+  const sb = []
+
+  const t = type(obj)
+
+  const mappings = {
+    string: dump_string_type,
+    int:    dump_int_type,
+    float:  dump_float_type,
+    bool:   dump_bool_type,
+    map:    dump_map_type,
+    array:  dump_array_type,
+    unit:   dump_unit_type
+  }
+
+  if !contains(mappings, t) or !mappings[t] {
+    println('PANIC: type', t, 'not handled yet')
+    exit(1)
+  }
+
+  append(sb, mappings[t](obj))
+
+  string.join(sb, '')
+}
+
+# IMPLEMENTATION
+
+# primary types
+const dump_unit_type   = \(_) -> 'null'
+const dump_bool_type   = \(bool) -> if bool 'true' else 'false'
+const dump_int_type    = \(int) -> as_string(int)
+const dump_float_type  = \(float) -> as_string(float) # @MCA: we do not keep the exact number that is written. If the number is 1.0 it becomes 1.000000
+const dump_string_type = \(value) -> string.format('"', escape_string(value), '"')
+
+# complex types
+const dump_map_type = \(map) -> {
+  const sb = ['{']
+
+  first = true
+
+  for key, value : map {
+    if !first  append(sb, ',')
+
+    const key_string   = pub_dumps(key)
+    const value_string = pub_dumps(value)
+
+    append(sb, key_string)
+    append(sb, ':')
+    append(sb, value_string)
+
+    first = false
+  }
+
+  append(sb, '}')
+
+  string.join(sb, '')
+}
+
+const dump_array_type = \(array) -> {
+  const sb = ['[']
+
+  for idx, value : array {
+    if idx > 0  append(sb, ',')
+
+    const value_string = pub_dumps(value)
+
+    append(sb, value_string)
+  }
+
+  append(sb, ']')
+
+  string.join(sb, '')
+}
+
+# UTILS
+
+const escape_string = \(original) -> {
+  const sb = []
+
+  last_index = 0
+
+  for i : len(original) {
+    if original[i] == '"' {
+      append(sb, string.select(original, last_index, i))
+      append(sb, '\\"')
+
+      last_index = i + 1
+    } elif original[i] == '\n' {
+      append(sb, string.select(original, last_index, i))
+      append(sb, '\\n')
+
+      last_index = i + 1
+    }
+  }
+
+  if last_index != len(original) append(sb, string.select(original, last_index, len(original)))
+
+  string.join(sb, '')
+}
+
+# export
+{
+  loads: pub_loads,
+  dumps: pub_dumps
+}
+
+# vim: set syntax=r :
