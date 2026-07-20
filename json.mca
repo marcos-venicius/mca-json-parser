@@ -364,9 +364,9 @@ const parser_create = \(tokens) -> ({
 const parser_run = \(p) -> return parse_token(p)[0]
 
 # export
-{
+freeze({
   loads: pub_loads,
   dumps: pub_dumps
-}
+})
 
 # vim: set syntax=r :
