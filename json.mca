@@ -223,7 +223,7 @@ const lexer_create = \(content) -> ({
 const lexer_run = \(l) -> {
   while !is_empty(l) {
     # trim whitespaces
-    while (!is_empty(l) and contains(' \n\r', char(l))) next_char(l)
+    while (!is_empty(l) and contains(' \n\r\t', char(l))) next_char(l)
 
     if is_empty(l) break;
 
@@ -259,7 +259,7 @@ const lexer_run = \(l) -> {
       const text = lex_string(l)
 
       append(l.tokens, new_token(l, text, token_kind_enum.STRING))
-    } else lexer_error(l, string.format('unhandled char', char(l)))
+    } else lexer_error(l, string.format('unhandled char "', char(l), '"'))
   }
 
   l.tokens
