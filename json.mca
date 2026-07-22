@@ -222,7 +222,8 @@ const lexer_create = \(content) -> ({
 
 const lexer_run = \(l) -> {
   while !is_empty(l) {
-    while (!is_empty(l) and contains(' \n', char(l))) next_char(l)
+    # trim whitespaces
+    while (!is_empty(l) and contains(' \n\r', char(l))) next_char(l)
 
     if is_empty(l) break;
 
